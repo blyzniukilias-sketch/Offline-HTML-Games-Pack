@@ -1,92 +1,696 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мои Учебные Материалы</title>
+  <title>My Drive - Google Drive</title>
   <link id="favicon" rel="icon" href="https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; padding: 24px; }
-    header { max-width: 1200px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
-    h1 { font-size: 24px; color: #38bdf8; }
-    .controls { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; max-width: 600px; }
-    input { flex: 1; min-width: 200px; padding: 12px 16px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 16px; outline: none; }
-    input:focus { border-color: #38bdf8; }
-    button.cloak-btn { padding: 12px 16px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    button.cloak-btn:hover { background: #1d4ed8; }
-    .status { max-width: 1200px; margin: 0 auto 16px; color: #94a3b8; font-size: 14px; }
-    .grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
-    .card:hover { transform: translateY(-3px); border-color: #38bdf8; background: #263349; }
-    .card-title { font-size: 16px; font-weight: 600; color: #f1f5f9; word-break: break-word; }
-    .card-sub { font-size: 12px; color: #38bdf8; margin-top: 10px; }
+    :root {
+      --bg: #070911;
+      --surface: #0f1524;
+      --surface-hover: #172036;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 9, 17, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .nav-inner {
+      max-width: 1440px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-size: 21px; font-weight: 900; letter-spacing: 0.4px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex; gap: 4px; background: var(--surface);
+      padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 15px; border-radius: 9px; border: none;
+      background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.2); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-danger:hover { background: #ef4444; color: #fff; }
+
+    .view { display: none; max-width: 1440px; margin: 0 auto; padding: 22px 24px 60px; }
+    .view.active { display: block; }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 14px; }
+    .section-title { font-size: 17px; font-weight: 800; color: #e2e8f0; }
+
+    .featured-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px;
+      margin-bottom: 32px;
+    }
+    .feat-card {
+      position: relative; height: 145px; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); cursor: pointer; transition: 0.25s;
+      background: #111827;
+    }
+    .feat-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 14px 28px rgba(0,0,0,0.5); }
+    .feat-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; filter: brightness(0.75); }
+    .feat-card:hover img { transform: scale(1.07); filter: brightness(0.9); }
+    .feat-overlay {
+      position: absolute; inset: 0; padding: 14px;
+      background: linear-gradient(to top, rgba(7,9,17,0.95) 10%, transparent 75%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .feat-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(56, 189, 248, 0.22); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .feat-name { font-size: 16px; font-weight: 800; color: #fff; }
+    .feat-sub { font-size: 12px; color: var(--muted); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .search-box { position: relative; flex: 1; min-width: 240px; max-width: 440px; }
+    .search-box input {
+      width: 100%; padding: 10px 14px 10px 38px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: #fff; font-size: 14px; outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+    .cat-pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .cat-pill.active { background: var(--accent); color: #070911; border-color: var(--accent); }
+
+    .games-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px;
+    }
+    .game-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 15px; overflow: hidden; cursor: pointer; transition: 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .game-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 24px rgba(0,0,0,0.45); }
+    .thumb {
+      height: 140px; width: 100%; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .thumb img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; opacity: 0; transition: 0.25s;
+    }
+    .thumb img.loaded { opacity: 1; }
+    .fallback-cover {
+      padding: 14px; text-align: center; font-size: 13px; font-weight: 800;
+      text-transform: uppercase; color: rgba(255,255,255,0.92); z-index: 1;
+    }
+    .genre-tag {
+      position: absolute; top: 8px; left: 8px; z-index: 3;
+      background: rgba(7, 9, 17, 0.78); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700;
+    }
+    .fav-btn {
+      position: absolute; top: 8px; right: 8px; z-index: 4;
+      width: 28px; height: 28px; border-radius: 8px; border: none;
+      background: rgba(7, 9, 17, 0.78); color: #94a3b8; cursor: pointer;
+    }
+    .fav-btn.active { color: #facc15; }
+    .game-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .game-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .play-btn {
+      width: 100%; padding: 7px; border-radius: 8px; border: none;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .game-card:hover .play-btn { background: var(--accent); color: #070911; }
+
+    /* AI Chat */
+    .ai-wrapper {
+      max-width: 860px; margin: 10px auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column; height: 74vh;
+    }
+    .ai-header {
+      padding: 14px 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(7, 9, 17, 0.5);
+    }
+    .ai-messages {
+      flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg {
+      max-width: 82%; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+    .msg.bot { align-self: flex-start; background: #172036; border: 1px solid var(--border); color: #f1f5f9; }
+    .ai-input-bar {
+      padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: #070911;
+    }
+    .ai-input-bar input {
+      flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: #fff; font-size: 14px; outline: none;
+    }
+
+    /* Emulator & Media */
+    .panel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; max-width: 820px; margin: 20px auto;
+    }
+    .panel-card h2 { font-size: 20px; margin-bottom: 8px; }
+    .panel-card p { color: var(--muted); font-size: 14px; margin-bottom: 18px; line-height: 1.5; }
+    .input-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .input-row input, .input-row select {
+      flex: 1; min-width: 200px; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #070911; color: #fff; font-size: 14px; outline: none;
+    }
+    .video-box {
+      width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px;
+      overflow: hidden; border: 1px solid var(--border); margin-top: 14px;
+    }
+    .video-box iframe, .video-box video { width: 100%; height: 100%; border: none; }
+
+    /* Player Overlay */
+    .player-overlay {
+      position: fixed; inset: 0; z-index: 100; background: #000; display: none; flex-direction: column;
+    }
+    .player-overlay.open { display: flex; }
+    .player-bar {
+      height: 46px; background: #0f1524; border-bottom: 1px solid var(--border);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .player-frame { flex: 1; width: 100%; border: none; background: #000; }
+
+    /* Panic Screen */
+    .panic-screen {
+      position: fixed; inset: 0; z-index: 9999; background: #fff; color: #202124;
+      display: none; flex-direction: column; font-family: Arial, sans-serif;
+    }
+    .panic-screen.active { display: flex; }
+    .panic-header {
+      height: 64px; border-bottom: 1px solid #dadce0; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 20px; color: #5f6368;
+    }
+    .panic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 28px; }
+    .class-card { border: 1px solid #dadce0; border-radius: 8px; overflow: hidden; height: 220px; }
+    .class-top { height: 90px; background: #1967d2; color: #fff; padding: 16px; font-size: 18px; font-weight: bold; }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>Игровой Портал</h1>
-  <div class="controls">
-    <input type="text" id="search" placeholder="Поиск среди всех игр...">
-    <button class="cloak-btn" onclick="openInBlank(window.location.href)">Открыть в about:blank</button>
-  </div>
-</header>
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo" onclick="switchTab('games')">ZENITH ARCADE</div>
 
-<div class="status" id="status">Загрузка списка игр из репозитория...</div>
-<div class="grid" id="grid"></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="games" onclick="switchTab('games')">Games & Ports (500+)</button>
+      <button class="tab-btn" data-tab="cloud" onclick="switchTab('cloud')">Cloud Gaming</button>
+      <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">AI Assistant</button>
+      <button class="tab-btn" data-tab="emulator" onclick="switchTab('emulator')">Console Emulator</button>
+      <button class="tab-btn" data-tab="media" onclick="switchTab('media')">YouTube & Cinema</button>
+    </div>
+
+    <div class="nav-actions">
+      <button class="btn" onclick="openRandomGame()">Random</button>
+      <button class="btn btn-primary" onclick="openInBlank(window.location.href)">about:blank</button>
+      <button class="btn btn-danger" onclick="togglePanic()" title="Shortcut: ~ or Esc">Panic (~)</button>
+    </div>
+  </div>
+</nav>
+
+<!-- TAB 1: GAMES & PC PORTS -->
+<div class="view active" id="view-games">
+  <div class="section-header">
+    <div class="section-title">Featured PC & Console Web Ports</div>
+  </div>
+  <div class="featured-grid" id="featured-grid"></div>
+
+  <div class="section-header">
+    <div class="section-title">Full Merged Library (<span id="total-count">0</span>)</div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <span>⌕</span>
+      <input type="text" id="game-search" placeholder="Search Hollow Knight, Minecraft, FNAF, Mario, Slope...">
+    </div>
+    <div class="cat-pills" id="cat-pills">
+      <button class="cat-pill active" data-cat="all">All</button>
+      <button class="cat-pill" data-cat="fav">Favorites</button>
+      <button class="cat-pill" data-cat="ports">PC Ports</button>
+      <button class="cat-pill" data-cat="action">Action</button>
+      <button class="cat-pill" data-cat="racing">Racing</button>
+      <button class="cat-pill" data-cat="arcade">Arcade</button>
+      <button class="cat-pill" data-cat="sport">Sports</button>
+      <button class="cat-pill" data-cat="puzzle">Puzzle</button>
+      <button class="cat-pill" data-cat="horror">Horror</button>
+    </div>
+  </div>
+  <div style="color: var(--muted); font-size: 13px; margin-bottom: 14px;" id="games-status">Merging GitHub game repositories...</div>
+  <div class="games-grid" id="games-grid"></div>
+</div>
+
+<!-- TAB 2: CLOUD GAMING (OPENS IN CLOAKED TAB TO AVOID IFRAME BLOCKS) -->
+<div class="view" id="view-cloud">
+  <div class="section-header">
+    <div class="section-title">Cloud Gaming Platforms (Launches in Cloaked about:blank Tab)</div>
+  </div>
+  <div class="featured-grid" id="cloud-grid"></div>
+</div>
+
+<!-- TAB 3: BUILT-IN AI CHAT -->
+<div class="view" id="view-ai">
+  <div class="ai-wrapper">
+    <div class="ai-header">
+      <div style="font-weight: 800; font-size: 15px;">AI Assistant</div>
+      <button class="btn" onclick="clearChat()">Clear Chat</button>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="msg bot">Hey! Ask me anything — homework help, code, explanations, or game tips.</div>
+    </div>
+    <form class="ai-input-bar" onsubmit="sendAiMessage(event)">
+      <input type="text" id="ai-prompt" placeholder="Ask a question..." autocomplete="off">
+      <button type="submit" class="btn btn-primary" id="ai-send-btn">Send</button>
+    </form>
+  </div>
+</div>
+
+<!-- TAB 4: CONSOLE EMULATOR -->
+<div class="view" id="view-emulator">
+  <div class="panel-card">
+    <h2>Browser Console Emulator</h2>
+    <p>Run GameBoy Advance, Nintendo DS, PlayStation 1, N64, SNES, or Sega games directly in your browser. Select a console and load any ROM file from your device.</p>
+    <div class="input-row">
+      <select id="emu-core">
+        <option value="gba">GameBoy Advance (.gba)</option>
+        <option value="nds">Nintendo DS (.nds)</option>
+        <option value="n64">Nintendo 64 (.z64 / .n64)</option>
+        <option value="psx">PlayStation 1 (.bin / .iso / .pbp)</option>
+        <option value="snes">Super Nintendo (.smc / .sfc)</option>
+        <option value="nes">NES (.nes)</option>
+        <option value="segaMD">Sega Genesis (.md / .bin)</option>
+      </select>
+      <input type="file" id="rom-file" accept=".gba,.nds,.n64,.z64,.nes,.smc,.sfc,.bin,.iso,.md,.zip">
+      <button class="btn btn-primary" onclick="launchRom()">Start Console</button>
+    </div>
+    <div class="video-box" id="emu-container" style="display:none;">
+      <iframe id="emu-frame"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: YOUTUBE & CINEMA -->
+<div class="view" id="view-media">
+  <div class="panel-card">
+    <h2>YouTube Player & Local Cinema</h2>
+    <p>Paste any YouTube link to play via youtube-nocookie, or select a local video file from your computer.</p>
+    <div class="input-row">
+      <input type="text" id="yt-url" placeholder="Paste YouTube link (e.g. https://www.youtube.com/watch?v=...)">
+      <button class="btn btn-primary" onclick="playYoutube()">Play YouTube</button>
+    </div>
+    <div class="input-row">
+      <input type="file" id="local-video" accept="video/*">
+      <button class="btn" onclick="playLocalVideo()">Play Local File</button>
+    </div>
+    <div class="video-box" id="media-box">
+      <iframe id="yt-frame" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN PLAYER -->
+<div class="player-overlay" id="playerOverlay">
+  <div class="player-bar">
+    <div style="font-weight: 700; font-size: 14px;" id="playerTitle">Game</div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn" id="playerBlankBtn">about:blank</button>
+      <button class="btn" onclick="toggleFullscreen()">Fullscreen</button>
+      <button class="btn btn-danger" onclick="togglePanic()">Panic (~)</button>
+      <button class="btn btn-primary" onclick="closePlayer()">Close</button>
+    </div>
+  </div>
+  <iframe class="player-frame" id="playerFrame" allowfullscreen></iframe>
+</div>
+
+<!-- PANIC SCREEN -->
+<div class="panic-screen" id="panicScreen">
+  <div class="panic-header">
+    <div>Google Classroom</div>
+    <button onclick="togglePanic()" style="padding:6px 12px; border:1px solid #dadce0; background:#fff; border-radius:4px; cursor:pointer;">Return</button>
+  </div>
+  <div class="panic-grid">
+    <div class="class-card"><div class="class-top">Algebra I - Period 2</div><div style="padding:16px; color:#5f6368;">Due Tomorrow: Linear Equations Practice</div></div>
+    <div class="class-card"><div class="class-top" style="background:#137333;">Biology - Period 4</div><div style="padding:16px; color:#5f6368;">Lab Report: Cellular Respiration</div></div>
+    <div class="class-card"><div class="class-top" style="background:#8430ce;">World Geography</div><div style="padding:16px; color:#5f6368;">Chapter 8 Reading & Map Quiz</div></div>
+  </div>
+</div>
 
 <script>
+  const VERCEL_URL = 'https://offline-html-games-pack-swart.vercel.app';
   const USER = 'blyzniukilias-sketch';
   const REPO = 'Offline-HTML-Games-Pack';
   const FOLDER = 'offline';
-  let allGames = [];
 
-  async function loadGames() {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}`);
-      const files = await res.json();
-      allGames = files
-        .filter(f => f.name.endsWith('.html'))
-        .map(f => ({
-          name: f.name.replace(/\.html$/i, '').replace(/[-_]/g, ' '),
-          path: `${FOLDER}/${encodeURIComponent(f.name)}`
-        }));
-      document.getElementById('status').textContent = `Найдено игр: ${allGames.length}`;
-      renderGames(allGames);
-    } catch (e) {
-      document.getElementById('status').textContent = 'Ошибка загрузки списка. Проверь, что GitHub Pages включен.';
+  const ZONES_DB = 'https://cdn.jsdelivr.net/gh/gn-math/assets@main/zones.json';
+  const COVERS_BASE = 'https://cdn.jsdelivr.net/gh/gn-math/covers@main';
+  const GN_HTML_BASE = 'https://cdn.jsdelivr.net/gh/gn-math/html@main';
+  const ASSETS_3KH0 = 'https://cdn.jsdelivr.net/gh/3kh0/3kh0-assets@main';
+
+  const FEATURED_PORTS = [
+    {
+      name: 'Hollow Knight',
+      sub: 'Unity WebGL Port',
+      badge: 'PC Port',
+      cover: 'https://upload.wikimedia.org/wikipedia/en/0/04/Hollow_Knight_first_cover_art.webp',
+      url: `${GN_HTML_BASE}/hollow-knight/index.html`,
+      viaBlob: true
+    },
+    {
+      name: 'Minecraft 1.8.8',
+      sub: 'Java Edition in Browser',
+      badge: 'Sandbox',
+      cover: 'https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png',
+      url: `${GN_HTML_BASE}/minecraft-1.8.8/index.html`,
+      viaBlob: true
+    },
+    {
+      name: 'Super Mario 64',
+      sub: '60FPS WebAssembly Port',
+      badge: 'N64 Port',
+      cover: 'https://upload.wikimedia.org/wikipedia/en/6/6a/Super_Mario_64_box_cover.jpg',
+      url: `${GN_HTML_BASE}/sm64/index.html`,
+      viaBlob: true
+    },
+    {
+      name: 'ULTRAKILL',
+      sub: 'Fast-Paced FPS Port',
+      badge: 'PC Port',
+      cover: 'https://cdn.akamai.steamstatic.com/steam/apps/1229490/header.jpg',
+      url: `${GN_HTML_BASE}/ultrakill/index.html`,
+      viaBlob: true
+    },
+    {
+      name: 'Buckshot Roulette',
+      sub: 'Full WebGL Edition',
+      badge: 'Horror / PC',
+      cover: 'https://cdn.akamai.steamstatic.com/steam/apps/2835570/header.jpg',
+      url: `${GN_HTML_BASE}/buckshot-roulette/index.html`,
+      viaBlob: true
+    },
+    {
+      name: 'Half-Life',
+      sub: 'Classic Valve FPS Port',
+      badge: 'PC Port',
+      cover: 'https://cdn.akamai.steamstatic.com/steam/apps/70/header.jpg',
+      url: `${GN_HTML_BASE}/half-life/index.html`,
+      viaBlob: true
     }
+  ];
+
+  const CLOUD_PLATFORMS = [
+    { name: 'Roblox (EasyFun Cloud)', sub: 'Browser Cloud Stream', badge: 'Cloud', cover: 'https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg', url: 'https://www.easyfun.gg/games/roblox.html' },
+    { name: 'now.gg Cloud Gaming', sub: 'Android & Mobile Games', badge: 'Cloud', cover: 'https://upload.wikimedia.org/wikipedia/commons/d/d7/Android_robot.svg', url: 'https://now.gg' },
+    { name: 'NVIDIA GeForce NOW', sub: 'PC Steam / Epic Cloud', badge: 'Cloud PC', cover: 'https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg', url: 'https://play.geforcenow.com' },
+    { name: 'Xbox Cloud Gaming', sub: 'Console Stream', badge: 'Cloud', cover: 'https://upload.wikimedia.org/wikipedia/commons/f/f9/Xbox_one_logo.svg', url: 'https://www.xbox.com/play' }
+  ];
+
+  const EXTRA_3KH0_SLUGS = [
+    '10-minutes-till-dawn', 'a-dance-of-fire-and-ice', 'adarkroom', 'ages-of-conflict',
+    'alienhominid', 'among-us', 'bad-ice-cream', 'bad-ice-cream-2', 'bad-ice-cream-3',
+    'baldis-basics', 'basket-random', 'basketball-stars', 'bitlife', 'bloonstd',
+    'bloonstd2', 'bloxors', 'bobtherobber2', 'boxing-random', 'chrome-dino',
+    'cluster-rush', 'cookie-clicker', 'core-ball', 'crossyroad', 'csgo-clicker',
+    'ctr', 'cubefield', 'death-run-3d', 'doodle-jump', 'drift-boss', 'drift-hunters',
+    'drive-mad', 'ducklife1', 'ducklife2', 'ducklife3', 'ducklife4', 'eggy-car',
+    'elasticman', 'fireboy-and-watergirl', 'flappy-bird', 'friday-night-funkin',
+    'fruit-ninja', 'geometry-dash', 'getaway-shootout', 'happy-wheels', 'henry-stickmin',
+    'impossible-quiz', 'jetpack-joyride', 'learn-to-fly', 'learn-to-fly-2', 'madalin-stunt-cars-2',
+    'moto-x3m', 'moto-x3m-2', 'ovo', 'paper-io-2', 'plants-vs-zombies', 'polytrack',
+    'retro-bowl', 'rooftop-snipers', 'run-3', 'slope', 'smash-karts', 'snow-rider-3d',
+    'stickman-hook', 'subway-surfers', 'superhot', 'temple-run-2', 'terraria',
+    'the-binding-of-isaac', 'tiny-fishing', 'tomb-of-the-mask', 'tunnel-rush', 'vex-6', 'vex-7', 'worlds-hardest-game'
+  ];
+
+  let allGames = [];
+  let zonesCatalog = [];
+  let currentCat = 'all';
+  let favorites = JSON.parse(localStorage.getItem('arcade_favs') || '[]');
+  let chatHistory = [];
+
+  const GRADIENTS = [
+    'linear-gradient(135deg, #1e3a8a, #581c87)',
+    'linear-gradient(135deg, #115e59, #075985)',
+    'linear-gradient(135deg, #881337, #6b21a8)',
+    'linear-gradient(135deg, #312e81, #0369a1)'
+  ];
+
+  function getGradient(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
+    return GRADIENTS[Math.abs(h) % GRADIENTS.length];
   }
 
-  function renderGames(list) {
-    const grid = document.getElementById('grid');
-    grid.innerHTML = '';
-    list.forEach(game => {
+  function cleanKey(str) {
+    let s = str.toLowerCase().replace(/\.html$/i, '');
+    if (s.startsWith('cl') && s.length > 4 && !/^class|^clash|^cluster|^click|^climb|^club|^cloud/.test(s)) s = s.slice(2);
+    return s.replace(/[^a-z0-9]/g, '');
+  }
+
+  function detectCategory(name, isPort = false) {
+    if (isPort) return { cat: 'ports', label: 'PC Port' };
+    const n = name.toLowerCase();
+    if (/car|drift|moto|race|drive|truck|bike|kart|polytrack/.test(n)) return { cat: 'racing', label: 'Racing' };
+    if (/1v1|gun|shoot|sniper|war|battle|zombie|doom|strike|fight|tank|bow|ninja|krunker|half|quake|ultrakill/.test(n)) return { cat: 'action', label: 'Action' };
+    if (/fnaf|freddy|horror|scary|granny|backrooms|ghost|baldi|buckshot|bendy/.test(n)) return { cat: 'horror', label: 'Horror' };
+    if (/ball|soccer|football|basket|golf|tennis|pool|hockey|skate|sport|retro|boxing/.test(n)) return { cat: 'sport', label: 'Sports' };
+    if (/2048|chess|tetris|sudoku|puzzle|word|math|block|card|solitaire|minesweeper/.test(n)) return { cat: 'puzzle', label: 'Puzzle' };
+    return { cat: 'arcade', label: 'Arcade' };
+  }
+
+  function renderFeaturedAndCloud() {
+    const fGrid = document.getElementById('featured-grid');
+    FEATURED_PORTS.forEach(item => {
       const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `<div class="card-title">${game.name}</div><div class="card-sub">Запустить в скрытой вкладке →</div>`;
-      card.onclick = () => {
-        const fullUrl = new URL(game.path, window.location.href).href;
-        openInBlank(fullUrl);
+      card.className = 'feat-card';
+      card.innerHTML = `
+        <img src="${item.cover}" alt="${item.name}">
+        <span class="feat-badge">${item.badge}</span>
+        <div class="feat-overlay">
+          <div class="feat-name">${item.name}</div>
+          <div class="feat-sub">${item.sub}</div>
+        </div>
+      `;
+      card.onclick = () => openInPlayer(item.name, item.url, item.viaBlob);
+      fGrid.appendChild(card);
+    });
+
+    const cGrid = document.getElementById('cloud-grid');
+    CLOUD_PLATFORMS.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'feat-card';
+      card.innerHTML = `
+        <img src="${item.cover}" alt="${item.name}" style="object-fit:contain; padding:24px; background:#0f172a;">
+        <span class="feat-badge">${item.badge}</span>
+        <div class="feat-overlay">
+          <div class="feat-name">${item.name}</div>
+          <div class="feat-sub">${item.sub}</div>
+        </div>
+      `;
+      card.onclick = () => openInBlank(item.url);
+      cGrid.appendChild(card);
+    });
+  }
+
+  async function initGames() {
+    const gameMap = new Map();
+
+    // Source 1: Your Vercel / GitHub repo
+    try {
+      const repoRes = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}`);
+      if (repoRes.ok) {
+        const files = await repoRes.json();
+        files.filter(f => f.name.endsWith('.html')).forEach(f => {
+          const rawName = f.name.replace(/\.html$/i, '');
+          const cleanName = rawName.replace(/[-_]+/g, ' ').trim();
+          const title = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+          const key = cleanKey(rawName);
+          const meta = detectCategory(rawName);
+          gameMap.set(key, {
+            id: f.name, key, name: title,
+            url: `${VERCEL_URL}/${FOLDER}/${encodeURIComponent(f.name)}`,
+            viaBlob: false, cover: '', cat: meta.cat, catLabel: meta.label, bg: getGradient(title)
+          });
+        });
+      }
+    } catch (e) {}
+
+    // Source 2: gn-math catalog (includes Hollow Knight, Undertale, Deltarune, Half-Life, Quake, covers)
+    try {
+      const zonesRes = await fetch(ZONES_DB);
+      if (zonesRes.ok) {
+        zonesCatalog = await zonesRes.json();
+        zonesCatalog.forEach(z => {
+          if (!z.name || !z.url) return;
+          const key = cleanKey(z.name);
+          const coverUrl = z.cover ? z.cover.replace('{COVER_URL}', COVERS_BASE) : '';
+          const gameUrl = z.url.replace('{HTML_URL}', GN_HTML_BASE);
+          const isCdnHtml = gameUrl.includes('cdn.jsdelivr.net');
+
+          if (gameMap.has(key)) {
+            const existing = gameMap.get(key);
+            if (coverUrl) existing.cover = coverUrl;
+          } else {
+            const isHeavy = /hollow|undertale|deltarune|half|quake|ultrakill|mario|buckshot|cuphead|bendy|doki|people playground/.test(z.name.toLowerCase());
+            const meta = detectCategory(z.name, isHeavy);
+            gameMap.set(key, {
+              id: 'gn_' + key, key, name: z.name,
+              url: gameUrl, viaBlob: isCdnHtml, cover: coverUrl,
+              cat: meta.cat, catLabel: meta.label, bg: getGradient(z.name)
+            });
+          }
+        });
+      }
+    } catch (e) {}
+
+    // Source 3: 3kh0-assets popular classics
+    EXTRA_3KH0_SLUGS.forEach(slug => {
+      const key = cleanKey(slug);
+      if (!gameMap.has(key)) {
+        const title = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        const meta = detectCategory(slug);
+        gameMap.set(key, {
+          id: '3kh0_' + key, key, name: title,
+          url: `${ASSETS_3KH0}/${slug}/index.html`,
+          viaBlob: true,
+          cover: `${ASSETS_3KH0}/${slug}/splash.png`,
+          cat: meta.cat, catLabel: meta.label, bg: getGradient(title)
+        });
+      }
+    });
+
+    allGames = Array.from(gameMap.values());
+    document.getElementById('total-count').textContent = allGames.length;
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('game-search').value.toLowerCase().trim();
+    const list = allGames.filter(g => {
+      if (!g.name.toLowerCase().includes(q)) return false;
+      if (currentCat === 'all') return true;
+      if (currentCat === 'fav') return favorites.includes(g.id);
+      return g.cat === currentCat;
+    });
+
+    document.getElementById('games-status').textContent = `Showing ${list.length} of ${allGames.length} games`;
+    const grid = document.getElementById('games-grid');
+    grid.innerHTML = '';
+
+    list.forEach(game => {
+      const isFav = favorites.includes(game.id);
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <div class="thumb" style="background: ${game.bg}">
+          <span class="genre-tag">${game.catLabel}</span>
+          <button class="fav-btn ${isFav ? 'active' : ''}">★</button>
+          <div class="fallback-cover">${game.name}</div>
+          ${game.cover ? `<img src="${game.cover}" onload="this.classList.add('loaded')" onerror="this.remove()" loading="lazy">` : ''}
+        </div>
+        <div class="game-body">
+          <div class="game-title">${game.name}</div>
+          <button class="play-btn">Play</button>
+        </div>
+      `;
+      card.querySelector('.fav-btn').onclick = (e) => {
+        e.stopPropagation();
+        favorites = favorites.includes(game.id) ? favorites.filter(x => x !== game.id) : [...favorites, game.id];
+        localStorage.setItem('arcade_favs', JSON.stringify(favorites));
+        applyFilters();
       };
+      card.onclick = () => openInPlayer(game.name, game.url, game.viaBlob);
       grid.appendChild(card);
     });
   }
 
+  async function openInPlayer(title, url, viaBlob = false) {
+    const overlay = document.getElementById('playerOverlay');
+    const frame = document.getElementById('playerFrame');
+    document.getElementById('playerTitle').textContent = title + (viaBlob ? ' (Loading...)' : '');
+    overlay.classList.add('open');
+
+    if (viaBlob) {
+      frame.removeAttribute('src');
+      frame.srcdoc = '<div style="color:#fff;font-family:sans-serif;display:flex;height:100vh;align-items:center;justify-content:center;background:#070911;">Loading game files...</div>';
+      try {
+        const res = await fetch(url);
+        let html = await res.text();
+        const baseHref = url.substring(0, url.lastIndexOf('/') + 1);
+        if (!html.includes('<base')) {
+          html = html.replace(/<head[^>]*>/i, match => `${match}<base href="${baseHref}">`);
+        }
+        frame.srcdoc = html;
+        document.getElementById('playerTitle').textContent = title;
+        document.getElementById('playerBlankBtn').onclick = () => openHtmlInBlank(title, html);
+      } catch (e) {
+        frame.srcdoc = '<div style="color:#fca5a5;font-family:sans-serif;padding:40px;text-align:center;">Failed to load game assets on this network.</div>';
+      }
+    } else {
+      frame.removeAttribute('srcdoc');
+      frame.src = url;
+      document.getElementById('playerBlankBtn').onclick = () => openInBlank(url);
+    }
+  }
+
+  function closePlayer() {
+    const frame = document.getElementById('playerFrame');
+    document.getElementById('playerOverlay').classList.remove('open');
+    frame.removeAttribute('srcdoc');
+    frame.src = 'about:blank';
+  }
+
+  function toggleFullscreen() {
+    const frame = document.getElementById('playerFrame');
+    if (frame.requestFullscreen) frame.requestFullscreen();
+  }
+
   function openInBlank(url) {
     const win = window.open('about:blank', '_blank');
-    if (!win) {
-      alert('Браузер заблокировал всплывающее окно! Разреши pop-up в адресной строке или открой напрямую.');
-      window.location.href = url;
-      return;
-    }
-    win.document.title = 'Мой Диск — Google Диск';
+    if (!win) return alert('Pop-up blocked by browser.');
+    win.document.title = 'My Drive - Google Drive';
     const link = win.document.createElement('link');
     link.rel = 'icon';
     link.href = 'https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png';
     win.document.head.appendChild(link);
-
     const iframe = win.document.createElement('iframe');
     iframe.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;';
     iframe.src = url;
@@ -94,12 +698,132 @@
     win.document.body.appendChild(iframe);
   }
 
-  document.getElementById('search').addEventListener('input', (e) => {
-    const q = e.target.value.toLowerCase();
-    renderGames(allGames.filter(g => g.name.toLowerCase().includes(q)));
+  function openHtmlInBlank(title, htmlContent) {
+    const win = window.open('about:blank', '_blank');
+    if (!win) return alert('Pop-up blocked by browser.');
+    win.document.open();
+    win.document.write(htmlContent);
+    win.document.close();
+    win.document.title = 'My Drive - Google Drive';
+  }
+
+  async function sendAiMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById('ai-prompt');
+    const btn = document.getElementById('ai-send-btn');
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMessage('user', text);
+    input.value = '';
+    btn.disabled = true;
+
+    const thinkingEl = appendMessage('bot', 'Thinking...');
+    chatHistory.push({ role: 'user', content: text });
+
+    try {
+      const res = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: chatHistory.slice(-10),
+          model: 'openai'
+        })
+      });
+      const reply = await res.text();
+      thinkingEl.textContent = reply;
+      chatHistory.push({ role: 'assistant', content: reply });
+    } catch (err) {
+      thinkingEl.textContent = 'AI service is unavailable on this network.';
+    }
+    btn.disabled = false;
+  }
+
+  function appendMessage(role, text) {
+    const box = document.getElementById('ai-messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    document.getElementById('ai-messages').innerHTML = '<div class="msg bot">Chat cleared. How can I help?</div>';
+  }
+
+  function launchRom() {
+    const fileInput = document.getElementById('rom-file');
+    const core = document.getElementById('emu-core').value;
+    if (!fileInput.files.length) return alert('Select a ROM file first.');
+
+    const romUrl = URL.createObjectURL(fileInput.files[0]);
+    const container = document.getElementById('emu-container');
+    const frame = document.getElementById('emu-frame');
+    container.style.display = 'block';
+
+    frame.srcdoc = `
+      <!DOCTYPE html><html><body style="margin:0;background:#000;">
+      <div style="width:100vw;height:100vh"><div id="game"></div></div>
+      <script>
+        EJS_player = '#game';
+        EJS_core = '${core}';
+        EJS_gameUrl = '${romUrl}';
+        EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      <\/script>
+      <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
+      </body></html>
+    `;
+  }
+
+  function playYoutube() {
+    const raw = document.getElementById('yt-url').value.trim();
+    const match = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+    if (!match) return alert('Enter a valid YouTube link.');
+    document.getElementById('media-box').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1" allowfullscreen></iframe>`;
+  }
+
+  function playLocalVideo() {
+    const input = document.getElementById('local-video');
+    if (!input.files.length) return alert('Choose a video file.');
+    const url = URL.createObjectURL(input.files[0]);
+    document.getElementById('media-box').innerHTML = `<video src="${url}" controls autoplay></video>`;
+  }
+
+  function openRandomGame() {
+    if (!allGames.length) return;
+    const rnd = allGames[Math.floor(Math.random() * allGames.length)];
+    openInPlayer(rnd.name, rnd.url, rnd.viaBlob);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  }
+
+  function togglePanic() {
+    const screen = document.getElementById('panicScreen');
+    const active = screen.classList.toggle('active');
+    document.title = active ? 'Classes - Google Classroom' : 'My Drive - Google Drive';
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '`' || e.key === '~' || e.key === 'Escape') togglePanic();
   });
 
-  loadGames();
+  document.getElementById('game-search').addEventListener('input', applyFilters);
+  document.querySelectorAll('.cat-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      applyFilters();
+    });
+  });
+
+  renderFeaturedAndCloud();
+  initGames();
 </script>
 </body>
 </html>
